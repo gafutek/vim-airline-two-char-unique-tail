@@ -18,6 +18,17 @@ When multiple buffers have the same filename, the formatter keeps enough parent-
 
 Intermediate directories that are not required for identification can be represented by an ellipsis (`…`).
 
+To detect duplicates reliably, the formatter merges the buffer list passed by vim-airline with all listed buffers.
+
+### Drive / UNC Display (Windows)
+
+When buffers with the same filename are on different drives or UNC shares, the drive letter (`C:`) or the UNC `//host/share` is added to the displayed name, e.g. `C:/…/t13/foo.v` and `X:/t13/foo.v`.
+
+Duplicates on the same drive or share are shown as usual (`…/src/foo.v`).
+Buffers with unique filenames are not affected.
+
+This is enabled by default on Windows only. See [Configuration](#configuration).
+
 ### Optional Nerd Font Icons
 
 If [vim-nerdfont](https://github.com/lambdalisue/vim-nerdfont) is installed, file-type icons can be enabled with:
@@ -25,6 +36,17 @@ If [vim-nerdfont](https://github.com/lambdalisue/vim-nerdfont) is installed, fil
     let g:airline_two_char_unique_tail_nerdfont = 1
 
 The default is `0` (disabled).
+
+## Examples
+
+| Open buffers | Tabline |
+|---|---|
+| `proj/alpha/one.v` | `pr/al/one.v` |
+| `src/foo.v`, `test/foo.v` | `…/src/foo.v`, `…/test/foo.v` |
+| `x/lib/bar.v`, `y/lib/bar.v` | `…/x/…/bar.v`, `…/y/…/bar.v` |
+| `C:\proj\foo.v`, `X:\proj\foo.v` (Windows) | `C:/…/foo.v`, `X:/proj/foo.v` ¹ |
+
+¹ Exact output depends on the directory layout; the drive letter or UNC host/share is kept at the head of the name.
 
 ## Tested Environments (Author's Environment Only)
 
@@ -54,6 +76,17 @@ Enable the vim-airline tabline and select this formatter in your `.vimrc` or `in
 
 The formatter is intentionally not selected automatically by the plugin. Keeping this setting in `.vimrc` or `init.vim` avoids plugin load-order dependencies and keeps formatter selection explicit.
 
+### Options
+
+| Variable | Default | Description |
+|---|---|---|
+| `g:airline#extensions#tabline#formatter` | (none) | Set to `'two_char_unique_tail'` to use this formatter. |
+| `g:airline_two_char_unique_tail_nerdfont` | `0` | `1` shows [vim-nerdfont](https://github.com/lambdalisue/vim-nerdfont) icons. |
+| `g:airline_two_char_unique_tail_show_root` | `1` on Windows, `0` elsewhere | Show the drive letter / UNC host when duplicates are on different roots. |
+
+The formatter also respects these standard vim-airline settings:
+`g:airline#extensions#tabline#fnamemod`, `g:airline#extensions#tabline#fnamecollapse`, and `g:airline#extensions#tabline#fnametruncate`.
+
 ### Nerd Font Icons
 
 If `vim-nerdfont` is installed, enable file-type icons with:
@@ -64,6 +97,16 @@ To disable the icons:
 
     let g:airline_two_char_unique_tail_nerdfont = 0
 
+### Drive / UNC Display
+
+To turn off the drive letter / UNC host display on Windows:
+
+    let g:airline_two_char_unique_tail_show_root = 0
+
+
+
 ## License
 
 MIT License. Copyright (c) 2026
+
+Based on the tabline formatters of [vim-airline](https://github.com/vim-airline/vim-airline) (MIT License), Copyright (c) 2013-2026 Bailey Ling, Christian Brabandt et al.
